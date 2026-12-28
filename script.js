@@ -1,4 +1,24 @@
 (function(){
+const D=window.SITE||{};const esc=t=>String(t==null?"":t).replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]));
+const has=k=>Array.isArray(D[k])&&D[k].length;const main=document.querySelector("main"),anchor=document.getElementById("record");
+const navEl=document.querySelector(".nav nav");let n=0;
+function add(id,label,idx,title,body,before){
+  const sec=document.createElement("section");sec.id=id;sec.className="sec";
+  sec.innerHTML=`<p class="idx rv">${idx}</p><h2 class="rv">${title}</h2>${body}`;
+  main.insertBefore(sec,before||anchor);
+  if(label){const a=document.createElement("a");a.href="#"+id;a.textContent=label;navEl.insertBefore(a,navEl.querySelector('a[href="#record"]'))}
+}
+if(has("gallery")||has("caseStudies")){
+  let body="";
+  if(has("gallery"))body+=`<div class="gallery">`+D.gallery.map(g=>`<figure class="rv"><img loading="lazy" src="${esc(g.img)}" alt="${esc(g.title)}"/><figcaption><b>${esc(g.title)}</b><span>${esc(g.meta)}</span></figcaption></figure>`).join("")+`</div>`;
+  if(has("caseStudies"))body+=`<div class="cs-list">`+D.caseStudies.map(c=>`<article class="cs rv"><div><h3>${esc(c.title)}</h3><small>${esc(c.meta)}</small></div><dl><div><dt>Problem</dt><dd>${esc(c.problem)}</dd></div><div><dt>Work</dt><dd>${esc(c.work)}</dd></div><div><dt>Result</dt><dd>${esc(c.result)}</dd></div></dl></article>`).join("")+`</div>`;
+  add("work","Work","— Selected work","Proof, <em>on the wall</em>.",body,document.getElementById("toolkit"));
+}
+if(has("labs"))add("labs","","— CCNA labs","Built, configured, <em>verified</em>.",`<div class="lab-list">`+D.labs.map(l=>`<article class="lab rv"><small>${esc(l.meta)}</small><h3>${esc(l.title)}</h3><p>${esc(l.text)}</p>${l.link?`<a href="${esc(l.link)}" target="_blank" rel="noopener">View ↗</a>`:""}</article>`).join("")+`</div>`,document.getElementById("record"));
+if(has("testimonials"))add("kind","","— Kind words","What people <em>say</em>.",`<div class="tm-list">`+D.testimonials.map(t=>`<article class="tm rv"><blockquote>“${esc(t.quote)}”</blockquote><b>${esc(t.name)}</b><small>${esc(t.role)}</small></article>`).join("")+`</div>`,document.getElementById("faq"));
+if(has("notes"))add("notes","","— Notes","Short <em>field notes</em>.",`<div class="notes">`+D.notes.map(x=>`<article class="note rv"><small>${esc(x.date)}</small><h3>${esc(x.title)}</h3><p>${esc(x.text)}</p>${x.link?`<a href="${esc(x.link)}" target="_blank" rel="noopener">Read ↗</a>`:""}</article>`).join("")+`</div>`,document.getElementById("faq"));
+})();
+(function(){
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}}),{threshold:.12});
 $$(".rv").forEach((el,i)=>{el.style.transitionDelay=(i%4)*70+"ms";io.observe(el)});
