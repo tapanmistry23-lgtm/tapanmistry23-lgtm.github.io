@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://tapanmistry23-lgtm.github.io/https-tapanmistry.github.io/sitemap.xml
