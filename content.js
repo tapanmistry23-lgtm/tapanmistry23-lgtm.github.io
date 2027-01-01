@@ -23,6 +23,10 @@ window.SITE = {
   // { title: "VLAN and inter-VLAN routing lab", meta: "Packet Tracer", text: "What you built and verified.", link: "" }
   labs: [],
 
+  // Optional real before/after photos (replaces the illustrative diagram). Example:
+  // beforeAfter: { before: "images/closet-before.jpg", after: "images/closet-after.jpg" },
+  beforeAfter: null,
+
   // Short notes. Example item:
   // { title: "Labeling a rack so anyone can trace it", date: "Jan 2027", text: "Two or three sentences.", link: "" }
   notes: []
