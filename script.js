@@ -41,16 +41,16 @@ $$("[data-count]").forEach(el=>{const t=+el.dataset.count,suf=el.dataset.suffix|
   const co=new IntersectionObserver(es=>{if(es[0].isIntersecting){co.disconnect();
     const st=performance.now();(function f(now){const p=Math.min((now-st)/1400,1);el.textContent=Math.round(t*(1-Math.pow(1-p,3)))+suf;if(p<1)requestAnimationFrame(f)})(st)}});co.observe(el)});
 
-const clock=$("#clock");setInterval(()=>{clock.textContent=new Date().toLocaleTimeString("en-CA",{hour12:false})},1000);
+const clock=$("#clock");const tick=()=>{clock.textContent=new Date().toLocaleTimeString("en-CA",{hour12:false})};tick();setInterval(tick,1000);
 
 const cv=$("#chart");
 if(cv){
   const ctx=cv.getContext("2d");let W,H;const N=60,a=Array(N).fill(.45),b=Array(N).fill(.25);
   function size(){const r=devicePixelRatio||1;W=cv.clientWidth;H=190;cv.width=W*r;cv.height=H*r;ctx.setTransform(r,0,0,r,0,0)}
   size();addEventListener("resize",size);
-  let t=0;
+  let t=0,boost=0;
   function step(){t+=.09;
-    a.shift();a.push(Math.max(.1,Math.min(.95,.5+Math.sin(t)*.18+Math.sin(t*2.3)*.1+(Math.random()-.5)*.12)));
+    a.shift();a.push(Math.max(.1,Math.min(.95,.5+Math.sin(t)*.18+Math.sin(t*2.3)*.1+(Math.random()-.5)*.12+(boost?.2:0))));
     b.shift();b.push(Math.max(.05,Math.min(.8,.28+Math.sin(t*.8+1)*.12+(Math.random()-.5)*.1)));
   }
   function line(arr,col,fill){
@@ -64,10 +64,22 @@ if(cv){
     line(a,"#e9d3a1","rgba(201,169,110,.28)");line(b,"#6fb3d9",null);
   }
   const k1=$("#kp1"),k2=$("#kp2"),k3=$("#kp3");
-  let last=0;function loop(ts){if(ts-last>140){last=ts;step();draw();
-      k1.textContent=Math.round(a[N-1]*940);k2.textContent=(1.2+b[N-1]*2.6).toFixed(1);k3.textContent=(Math.random()<.06?.1:0).toFixed(1)}
-    if(!reduce)requestAnimationFrame(loop)}
-  for(let i=0;i<N;i++)step();draw();requestAnimationFrame(loop);
+  const kpi=()=>{k1.textContent=Math.round(a[N-1]*940);k2.textContent=(1.2+b[N-1]*2.6).toFixed(1);k3.textContent=(Math.random()<.06?.1:0).toFixed(1)};
+  let last=0;function loop(ts){if(ts-last>(reduce?1400:140)){last=ts;step();draw();kpi()}requestAnimationFrame(loop)}
+  for(let i=0;i<N;i++)step();draw();kpi();requestAnimationFrame(loop);
+  const btn=$("#lt"),stat=$("#ltstat"),log=$("#ltlog");
+  if(btn){btn.addEventListener("click",()=>{
+    btn.disabled=true;boost=1;log.textContent="";stat.textContent="Testing 10.10.10.20 · simulated";
+    const res=[];let i=0;
+    (function ping(){
+      if(i<5){const ms=1+Math.random()*1.8;res.push(ms);i++;
+        log.textContent+=`Reply from 10.10.10.20: seq=${i} time=${ms.toFixed(1)} ms TTL=64\n`;setTimeout(ping,reduce?200:480)}
+      else{boost=0;const avg=res.reduce((x,y)=>x+y,0)/res.length;
+        log.textContent+=`5 sent, 5 received, 0% loss, avg ${avg.toFixed(1)} ms\n`;
+        stat.innerHTML='<span class="up">PASS</span> · 0% loss · avg '+avg.toFixed(1)+' ms (simulated)';
+        btn.disabled=false;btn.textContent="Run again"}
+    })();
+  })}
 }
 const rows=[["Gi1/0/1","uplink",1000,.62],["Gi1/0/2","POS terminal",1000,.18],["Gi1/0/3","Access point",1000,.41],["Gi1/0/4","IP camera",1000,.27],["Gi1/0/5","Workstation",1000,.34]];
 const tb=$("#ifs");
